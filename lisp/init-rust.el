@@ -25,6 +25,7 @@
     (error (message "eglot-ensure failed in rust: %s" err)))
   (ignore-errors (eglot-inlay-hints-mode))
   (require 'rust-cargo)
+  (require 'rust-prog-mode)
   (cargo-minor-mode 1)
   (hl-line-mode 1)
   (subword-mode 1)
