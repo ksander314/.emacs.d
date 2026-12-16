@@ -42,13 +42,11 @@
          "ANTHROPIC_MODEL" "claude-opus-5-5"))
   (unless (executable-find "claude-agent-acp")
     (message "claude-agent-acp not found; run: npm install -g @agentclientprotocol/claude-agent-acp"))
-  ;; OpenCode ACP backend — drives a local Ollama model (Gemma 4) in
-  ;; Claude-Code style: tool calls, file edits, shell.  The concrete model is
-  ;; chosen in ~/.config/opencode/opencode.json (default:
-  ;; ollama/gemma4:31b-it-q8_0, served by the local ollama daemon on :11434).
-  ;; Local models need no API key — the default authentication is already
-  ;; (agent-shell-opencode-make-authentication :none t), so nothing to set.
-  ;; Launch with M-x agent-shell-opencode-start-agent (bound to C-c O below).
+  ;; OpenCode ACP backend for local models.  The model, and the effort levels
+  ;; C-c C-t offers (the model's "variants"), are set in
+  ;; ~/.config/opencode/opencode.json, not here.  Local models need no API
+  ;; key: the default authentication is already
+  ;; (agent-shell-opencode-make-authentication :none t).
   (setq agent-shell-opencode-acp-command '("opencode" "acp"))
   (unless (executable-find "opencode")
     (message "opencode not found; run: npm install -g opencode-ai"))
