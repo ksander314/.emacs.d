@@ -117,6 +117,8 @@
   :if (memq window-system '(mac ns x))
   :config (exec-path-from-shell-initialize))
 
+(setenv "USER" (user-real-login-name))
+
 (setq user-full-name
       (with-temp-buffer
         (call-process "git" nil t nil "config" "--global" "user.name")
