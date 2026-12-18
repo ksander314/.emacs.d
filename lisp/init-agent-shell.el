@@ -18,10 +18,10 @@
   :bind (("C-c A" . agent-shell)
          ("C-c O" . agent-shell-opencode-start-agent))
   :config
-  ;; Neither effort nor model is a CLI flag: as of claude-agent-acp 0.82.0 the
-  ;; bridge only parses --claudeai, --cli, --console and --hide-claude-auth.
-  ;; Effort comes from ~/.claude/settings.json ("effortLevel": "xhigh"); the
-  ;; model comes from ANTHROPIC_MODEL below.
+  ;; Neither effort nor model is a CLI flag: the bridge only parses --claudeai,
+  ;; --cli, --console and --hide-claude-auth.  Effort comes from
+  ;; ~/.claude/settings.json ("effortLevel": "xhigh"); the model comes from
+  ;; ANTHROPIC_MODEL below.
   (setq agent-shell-anthropic-claude-acp-command
         '("claude-agent-acp"))
   ;; Pin the model.  claude-agent-acp resolves it as ANTHROPIC_MODEL >
