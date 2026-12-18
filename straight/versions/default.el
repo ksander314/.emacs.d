@@ -1,5 +1,5 @@
 (("acp.el" . "d88257acea098a4777366a42c177a27f0b2ca103")
- ("agent-shell" . "f16aa2bd001fc699c0c9d646aa75074805b0c38c")
+ ("agent-shell" . "439f06176ce7429fd29405fa7766b8fddaeecce7")
  ("bind-key" . "6ff8788e347ce31b5c3c4647c2e22e7ee2c5ab7c")
  ("cargo.el" . "7f8466063381eed05d4e222ce822b1dd44e3bf17")
  ("color-theme-sanityinc-solarized" . "f42431850e0ff0cff90c6cc39edc222faa40323d")
