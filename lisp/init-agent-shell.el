@@ -50,8 +50,6 @@
   (setq agent-shell-opencode-acp-command '("opencode" "acp"))
   (unless (executable-find "opencode")
     (message "opencode not found; run: npm install -g opencode-ai"))
-  (advice-add 'agent-shell-opencode-start-agent :before
-              #'my/lmstudio-proxy-ensure)
   ;; RET inserts newline; M-RET submits — prevents accidental sends
   (define-key agent-shell-mode-map (kbd "RET") #'newline)
   (define-key agent-shell-mode-map (kbd "<return>") #'newline)
@@ -75,6 +73,12 @@
           (make-process :name "lmstudio-proxy" :buffer " *lmstudio-proxy*"
                         :command (list program) :noquery t)
         (message "%s not found; OpenCode cannot reach LM Studio" program)))))
+
+;; Not in the use-package :config: C-c O autoloads agent-shell-opencode,
+;; which does not require agent-shell, so :config would run too late.
+(with-eval-after-load 'agent-shell-opencode
+  (advice-add 'agent-shell-opencode-start-agent :before
+              #'my/lmstudio-proxy-ensure))
 
 ;; Reveal the concrete model in the header.  No option's :name carries a
 ;; version -- they read "Default (recommended)", "Opus (1M context)",
