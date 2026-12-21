@@ -42,7 +42,6 @@
 (require 'init-utils)
 (require 'init-go)
 (require 'init-c++)
-(require 'init-org)
 (require 'init-git)
 (require 'init-rust)
 (require 'init-zig)
@@ -57,40 +56,6 @@
 (require 'init-jira)
 (global-set-key (kbd "C-c z") #'my/focus-freeze)
 (global-set-key (kbd "C-c Z") #'my/focus-thaw)
-
-;; Org keybindings — global (work from anywhere)
-(global-set-key (kbd "C-c a") #'org-agenda)
-(global-set-key (kbd "C-c t") #'my/org-quick-task)
-(global-set-key (kbd "C-c u") #'my/org-urgent-task)
-(global-set-key (kbd "C-c s") #'my/org-standup)
-(global-set-key (kbd "C-c m") #'my/org-meeting)
-(global-set-key (kbd "C-c w") #'my/org-weekly-review)
-(global-set-key (kbd "C-c R") #'my/org-capture-code-review)
-(global-set-key (kbd "C-c D") #'my/org-capture-decision)
-(global-set-key (kbd "C-c 1") #'my/org-one-on-one)
-(global-set-key (kbd "C-c !") #'my/org-capture-incident)
-(global-set-key (kbd "C-c T") #'my/org-timesheet)
-(global-set-key (kbd "C-c E") #'my/org-energy-check)
-
-;; Org keybindings — org-mode only (need cursor on a heading)
-(with-eval-after-load 'org
-  (define-key org-mode-map (kbd "C-c r") #'my/org-refile-to-today)
-  (define-key org-mode-map (kbd "C-c d") #'my/org-done)
-  (define-key org-mode-map (kbd "C-c i") #'my/org-start)
-  (define-key org-mode-map (kbd "C-c p") #'my/org-pause)
-  (define-key org-mode-map (kbd "C-c l") #'my/org-link-task)
-  (define-key org-mode-map (kbd "C-c P") #'my/org-pomodoro)
-  ;; Not C-c A: that is agent-shell everywhere, org buffers included.
-  (define-key org-mode-map (kbd "C-c X") #'my/org-archive-done))
-
-(with-eval-after-load 'org-agenda
-  (define-key org-agenda-mode-map (kbd "C-c r") #'my/org-agenda-refile-to-today)
-  (define-key org-agenda-mode-map (kbd "C-c d")
-    (lambda () (interactive) (org-agenda-todo "DONE")))
-  (define-key org-agenda-mode-map (kbd "C-c i")
-    (lambda () (interactive) (org-agenda-todo "INPROCESS")))
-  (define-key org-agenda-mode-map (kbd "C-c p")
-    (lambda () (interactive) (org-agenda-todo "PAUSE"))))
 
 (desktop-save-mode t)
 (with-eval-after-load 'eglot
@@ -184,8 +149,7 @@
 (defun my/elisp-flymake-setup ()
   "Turn on Flymake in this config's own Emacs Lisp files.
 Modules in lisp/ are byte-compiled; init.el gets checkdoc only, since
-compiling it loads every module and the compile process would then
-overwrite org-clock-save.el on exit."
+compiling it loads every module."
   (when (and buffer-file-truename (trusted-content-p))
     (setq-local elisp-flymake-byte-compile-load-path load-path)
     (when (and user-init-file (file-equal-p buffer-file-truename user-init-file))
@@ -266,7 +230,5 @@ overwrite org-clock-save.el on exit."
           (lambda ()
             (message "Emacs ready in %.2f seconds with %d garbage collections."
                      (float-time (time-subtract after-init-time before-init-time))
-                     gcs-done)
-            (when (display-graphic-p)
-              (run-with-idle-timer 1 nil (lambda () (org-agenda nil "d"))))))
+                     gcs-done)))
 ;;; init.el ends here
