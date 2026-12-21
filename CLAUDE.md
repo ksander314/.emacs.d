@@ -27,7 +27,7 @@ init-zig           Zig: zig-mode + eglot (zls, if installed), auto-format on sav
 init-scheme        Guile: geiser + geiser-guile; .scm buffers get geiser-mode (C-c C-z REPL, C-c C-d C-d docs)
 init-c++           C++: eglot + clangd (--header-insertion=never)
 init-org           Org agenda (d=dashboard, u=unplanned, i=in-progress, r=review open items), capture (t=task,
-                   j=jira, p=project), clock automation, project association (my/org-set-project), meeting notes
+                   p=project), clock automation, project association (my/org-set-project), meeting notes
                    (C-c m), archive with :Project: prompt (C-c X), pomodoro (C-c P), weekly review (C-c w),
                    standup, code review journal (C-c R), decision log (C-c D), 1-on-1 notes (C-c 1), incident
                    log with auto-resolve (C-c !), timesheet (C-c T), energy tracker (C-c E)
@@ -51,25 +51,6 @@ init-tatr          tatr task tracker over tasks/<HUID>/TASK.md folders. C-c n is
                    t turn the TODO under point into one, f find by HUID, r referers, y copy the HUID.
                    tatr.el itself is vendored from rexim's dotfiles and kept unmodified, so local
                    defaults and keys go in init-tatr.el and a refresh is a plain overwrite
-init-jira          Jira over jira.el; the site address and the token both come from the *.atlassian.net
-                   machine in ~/.authinfo, so no address is in git; without that machine (home) jira.el is not
-                   installed and no key is bound. C-c j: my/jira-dashboard, leaf issues only (no parents
-                   of subtasks), each with a time bar. Top list, under the active sprint's name, day and goal
-                   (tab line; the issues in Develop or In Progress precede it, and head the list in
-                   bold): assigned to me in the current sprint, ordered by whose move it is
-                   (my/jira-moves: returned, no reviewer, in work, paused, not started — then the ones
-                   waiting for others, longest standing first). Bottom list: waiting for my review (Reviewers = customfield_10093), by
-                   board column (my/jira-board-columns, hand-kept) then priority, with a count of returns.
-                   In both lists: i starts/stops the org clock on the issue (today's entry under today's
-                   heading of work.org, :JIRA: key, INPROCESS/PAUSE, so standup, timesheet and the Focus
-                   Shield see it); w sends the time not yet sent (:JIRA_SENT:) as a Jira worklog; r moves the
-                   issue to review with that time in the same request (the review transition demands it).
-                   a (in both, in C-c J and in an issue card): my/jira-agent-shell,
-                   a fresh Claude agent-shell in ~/src/backend-dashboard (C-u: pick the directory) with the
-                   issue's key, summary and link waiting in the prompt; one shell per issue, a second a returns
-                   to it. C-c J: jira.el's team list; its filter is a transient saved
-                   value in transient/values.el (gitignored), set from the menu: l, C-x C-s.
-                   my/jira-issues-clear-loading-flag clears jira.el's stuck in-flight flag on every refresh
 ```
 
 ## Key conventions

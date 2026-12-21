@@ -18,7 +18,6 @@
  ("gnu-elpa-mirror" . "e2f9d6eba7ae189277a89ef709d41941c5c9507e")
  ("go-mode.el" . "3a71d28ab47df685e54ca6046a7a3dd3e28b682c")
  ("guile" . "fd732bfb4c7c7881ab50bf58c15c9348bd1840db")
- ("jira.el" . "ea01072d1492e0d0d5832ede596655c8bcc9e4ed")
  ("jsonrpc" . "97c4f01ab692bc335047321c768022d1eab1e492")
  ("llama" . "6850d0c91b629da14fdff2300c222289d1a0029a")
  ("magit" . "f9c65385873925ce2b626b994af972c90c27caaa")
