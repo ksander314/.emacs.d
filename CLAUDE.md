@@ -32,7 +32,8 @@ init-org           Org agenda (d=dashboard, u=unplanned, i=in-progress, r=review
                    standup, code review journal (C-c R), decision log (C-c D), 1-on-1 notes (C-c 1), incident
                    log with auto-resolve (C-c !), timesheet (C-c T), energy tracker (C-c E)
 init-git           magit (C-c g g), diff-hl
-init-agent-shell   agent-shell (C-c A; C-c O for OpenCode) + persistent alert stack; M-RET submits through
+init-agent-shell   agent-shell (C-c A; C-c O for OpenCode, which first starts bin/lmstudio-toolcall-proxy
+                   on :1235, OpenCode's LM Studio address) + persistent alert stack; M-RET submits through
                    agent-shell-submit; chat labels show the first name of user-full-name. Sleep during a turn
                    is agent-shell's own agent-shell-inhibit-system-sleep
 init-display       Relative line numbers, trailing whitespace highlighting

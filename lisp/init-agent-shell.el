@@ -50,6 +50,8 @@
   (setq agent-shell-opencode-acp-command '("opencode" "acp"))
   (unless (executable-find "opencode")
     (message "opencode not found; run: npm install -g opencode-ai"))
+  (advice-add 'agent-shell-opencode-start-agent :before
+              #'my/lmstudio-proxy-ensure)
   ;; RET inserts newline; M-RET submits — prevents accidental sends
   (define-key agent-shell-mode-map (kbd "RET") #'newline)
   (define-key agent-shell-mode-map (kbd "<return>") #'newline)
@@ -58,6 +60,21 @@
   (advice-add 'agent-shell-get-model-name :around
               #'my/agent-shell-concrete-model-name)
   (setq agent-shell-chat-label-function #'my/agent-shell-chat-label))
+
+(defun my/lmstudio-proxy-ensure (&rest _)
+  "Start bin/lmstudio-toolcall-proxy unless something listens on 127.0.0.1:1235.
+~/.config/opencode/opencode.json sends LM Studio requests there."
+  (unless (ignore-errors
+            (delete-process (make-network-process
+                             :name "lmstudio-proxy-probe"
+                             :host "127.0.0.1" :service 1235))
+            t)
+    (let ((program (expand-file-name "bin/lmstudio-toolcall-proxy"
+                                     user-emacs-directory)))
+      (if (file-executable-p program)
+          (make-process :name "lmstudio-proxy" :buffer " *lmstudio-proxy*"
+                        :command (list program) :noquery t)
+        (message "%s not found; OpenCode cannot reach LM Studio" program)))))
 
 ;; Reveal the concrete model in the header.  No option's :name carries a
 ;; version -- they read "Default (recommended)", "Opus (1M context)",
