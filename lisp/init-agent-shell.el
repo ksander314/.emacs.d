@@ -8,10 +8,16 @@
 
 (declare-function agent-shell--current-model-id "agent-shell-config")
 (declare-function agent-shell--get-available-models "agent-shell-config")
+(declare-function agent-shell--prompt-input-start "agent-shell-prompt")
+(declare-function agent-shell--set-session-title "agent-shell")
+(declare-function agent-shell-insert "agent-shell")
 (declare-function agent-shell-make-environment-variables "agent-shell")
 (declare-function agent-shell-submit "agent-shell")
 (declare-function agent-shell-subscribe-to "agent-shell")
 (declare-function agent-shell-unsubscribe "agent-shell")
+(declare-function shell-maker-busy "shell-maker")
+
+(defvar agent-shell--state)
 
 (use-package agent-shell
   :ensure t
@@ -84,6 +90,72 @@
     (message "opencode not found; run: npm install --prefix ~/.local/opencode2 @opencode/cli"))
   (advice-add 'agent-shell-opencode-start-agent :before
               #'my/lmstudio-proxy-ensure))
+
+;;; Load the local model's system prompt before the first question
+;;
+;; The warm-up has to be a turn of the same session: Ollama's MLX cache
+;; resumes from the end of a turn, not from a prefix two sessions share.
+
+(defvar my/opencode-warm-up-prompt "Reply with OK."
+  "Prompt sent to a new local OpenCode session, or nil to send none.")
+
+(defun my/opencode-warm-up-p ()
+  "Return non-nil if the current shell is an idle OpenCode on an Ollama model."
+  (and my/opencode-warm-up-prompt
+       (eq (map-nested-elt agent-shell--state '(:agent-config :identifier))
+           'opencode)
+       (string-prefix-p "ollama/" (or (agent-shell--current-model-id
+                                       agent-shell--state)
+                                      ""))
+       (not (shell-maker-busy))))
+
+(defun my/opencode-warm-up-send ()
+  "Submit `my/opencode-warm-up-prompt', keeping text already typed."
+  (let* ((start (agent-shell--prompt-input-start))
+         (draft (if start (delete-and-extract-region start (point-max)) "")))
+    (agent-shell-insert :text my/opencode-warm-up-prompt :submit t
+                        :no-focus t :shell-buffer (current-buffer))
+    (goto-char (point-max))
+    (insert draft)))
+
+(defun my/opencode-rename-session (title)
+  "Store TITLE as the title of the current OpenCode session."
+  (when-let* ((id (map-nested-elt agent-shell--state '(:session :id)))
+              (line (car (split-string title "\n" t "[ \t]+"))))
+    (let ((title (truncate-string-to-width line 80 nil nil "...")))
+      (agent-shell--set-session-title title)
+      (make-process :name "opencode-rename" :buffer " *opencode-rename*"
+                    :noquery t
+                    :command (list (my/opencode-program) "--standalone" "api"
+                                   "PATCH" (concat "/api/session/" id)
+                                   "--data" (json-serialize
+                                             `((title . ,title))))))))
+
+(defun my/opencode-warm-up-subscribe ()
+  "Warm up the model once this shell has a new session.
+OpenCode names a session after its first prompt, which is the warm-up, so
+the first real prompt renames it."
+  (let (new warmed renamed)
+    (agent-shell-subscribe-to
+     :shell-buffer (current-buffer) :event 'session-selected
+     :on-event (lambda (event)
+                 (setq new (not (map-nested-elt event '(:data :session-id))))))
+    (agent-shell-subscribe-to
+     :shell-buffer (current-buffer) :event 'prompt-ready
+     :on-event (lambda (_event)
+                 (when (and new (not warmed) (my/opencode-warm-up-p))
+                   (setq warmed t)
+                   (my/opencode-warm-up-send))))
+    (agent-shell-subscribe-to
+     :shell-buffer (current-buffer) :event 'input-submitted
+     :on-event (lambda (event)
+                 (let ((prompt (map-nested-elt event '(:data :prompt))))
+                   (when (and warmed (not renamed)
+                              (not (equal prompt my/opencode-warm-up-prompt)))
+                     (setq renamed t)
+                     (my/opencode-rename-session prompt)))))))
+
+(add-hook 'agent-shell-mode-hook #'my/opencode-warm-up-subscribe)
 
 ;; Reveal the concrete model in the header.  No option's :name carries a
 ;; version -- they read "Default (recommended)", "Opus (1M context)",
