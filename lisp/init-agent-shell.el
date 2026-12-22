@@ -47,9 +47,6 @@
   ;; ~/.config/opencode/opencode.json, not here.  Local models need no API
   ;; key: the default authentication is already
   ;; (agent-shell-opencode-make-authentication :none t).
-  (setq agent-shell-opencode-acp-command '("opencode" "acp"))
-  (unless (executable-find "opencode")
-    (message "opencode not found; run: npm install -g opencode-ai"))
   ;; RET inserts newline; M-RET submits — prevents accidental sends
   (define-key agent-shell-mode-map (kbd "RET") #'newline)
   (define-key agent-shell-mode-map (kbd "<return>") #'newline)
@@ -74,9 +71,17 @@
                         :command (list program) :noquery t)
         (message "%s not found; OpenCode cannot reach LM Studio" program)))))
 
+(defun my/opencode-program ()
+  "Return OpenCode 2 from ~/.local/opencode2, or \"opencode\" if it is missing."
+  (let ((v2 (expand-file-name "~/.local/opencode2/node_modules/.bin/opencode2")))
+    (if (file-executable-p v2) v2 "opencode")))
+
 ;; Not in the use-package :config: C-c O autoloads agent-shell-opencode,
 ;; which does not require agent-shell, so :config would run too late.
 (with-eval-after-load 'agent-shell-opencode
+  (setq agent-shell-opencode-acp-command (list (my/opencode-program) "acp"))
+  (unless (executable-find (car agent-shell-opencode-acp-command))
+    (message "opencode not found; run: npm install --prefix ~/.local/opencode2 @opencode/cli"))
   (advice-add 'agent-shell-opencode-start-agent :before
               #'my/lmstudio-proxy-ensure))
 
